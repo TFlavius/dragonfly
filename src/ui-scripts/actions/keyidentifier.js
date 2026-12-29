@@ -5,6 +5,8 @@
 
   /* private */
 
+  browser = browser || "opera";
+
   var EXCEPTIONS = ["Backspace", "Esc", "Tab", "Enter", "Spacebar"];
 
   this._named_shortcuts = {};
@@ -50,7 +52,9 @@
     }
     catch(e) {};
 
-    if (ev && ev.hasOwnProperty("key"))
+    // KeyboardEvent.key can be inherited. Only Opera's keydown handler
+    // uses this shortcut map. Its keypress can report Ctrl+I as Tab.
+    if (browser == "opera" && ev && "key" in ev)
     {
       this._set_shortcuts(shortcuts);
       this._setup(true);
@@ -309,7 +313,6 @@
   {
     if (!this._is_setup)
     {
-      browser || (browser = "opera");
       this._is_setup = true;
       switch (browser)
       {
