@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dragonfly - Keyboard shortcuts</title>
+  <link rel="stylesheet" href="qunit/qunit.css" media="screen">
+  <script src="qunit/qunit.js"></script>
+  <script src="../src/ui-scripts/actions/keyidentifier.js"></script>
+  <script>
+    // A Ctrl+I keypress and a real Tab can both carry character code 9.
+    function send_key(type, key, code)
+    {
+      var event = document.createEvent("Event");
+      event.initEvent(type, true, true);
+      event.key = key;
+      event.keyCode = event.which = code;
+      event.ctrlKey = event.shiftKey = true;
+      document.dispatchEvent(event);
+    }
+
+    test("Opera distinguishes a control character from a named key", function()
+    {
+      var actions = [];
+      var keys = new KeyIdentifier(function(shortcut) { actions.push(shortcut); }, "opera");
+      keys.set_shortcuts(["ctrl shift tab"]);
+      send_key("keydown", "\t", 73);
+      send_key("keypress", "\t", 9);
+      equals(actions.length, 0, "An unbound letter stays available to the browser");
+
+      actions.length = 0;
+      send_key("keydown", "Tab", 9);
+      send_key("keypress", "Tab", 9);
+      equals(actions.join(","), "ctrl shift tab", "Tab still switches panels once");
+
+      actions.length = 0;
+      keys.set_shortcuts(["ctrl shift tab", "ctrl shift i"]);
+      send_key("keydown", "\t", 73);
+      send_key("keypress", "\t", 9);
+      equals(actions.join(","), "ctrl shift i", "A bound letter uses its own shortcut");
+    });
+  </script>
+</head>
+<body>
+  <h1 id="qunit-header">Dragonfly - Keyboard shortcuts</h1>
+  <h2 id="qunit-banner"></h2>
+  <div id="qunit-testrunner-toolbar"></div>
+  <h2 id="qunit-userAgent"></h2>
+  <ol id="qunit-tests"></ol>
+</body>
+</html>
